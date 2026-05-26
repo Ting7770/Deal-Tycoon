@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Deal Tycoon — Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Manrope:wght@500;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#0c151d; --panel:#13202b; --panel2:#182a38; --gold:#e6b450; --cream:#f3ecdc; --muted:#8397a8; --line:rgba(230,180,80,.16); }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{ background:radial-gradient(1100px 700px at 50% -10%, #1a3346 0%, transparent 60%), var(--bg); color:var(--cream);
+    font-family:'Manrope',system-ui,sans-serif; min-height:100vh; }
+  .wrap{ max-width:1700px; margin:0 auto; padding:18px 22px 30px; display:flex; flex-direction:column; gap:14px; min-height:100vh; }
+  .top{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .brand h1{ font-family:'Fraunces',serif; font-weight:900; font-size:clamp(22px,2.4vw,40px); line-height:.9;
+    background:linear-gradient(180deg,#fff6e3,var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand .sub{ font-size:10px; letter-spacing:.4em; text-transform:uppercase; color:var(--gold); font-weight:700; margin-top:3px }
+  .turnbar{ flex:1; min-width:200px; text-align:center; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 16px }
+  .turnbar .who{ font-family:'Fraunces',serif; font-size:clamp(16px,1.6vw,26px) }
+  .turnbar .plays{ color:var(--muted); font-size:13px; margin-top:2px }
+  .turnbar .plays b{ color:var(--gold) }
+  .decks{ display:flex; gap:10px }
+  .deckpill{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 14px; text-align:center; min-width:74px }
+  .deckpill .n{ font-family:'Space Mono',monospace; font-weight:700; font-size:20px; color:var(--gold) }
+  .deckpill .l{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted) }
+
+  .pending{ background:linear-gradient(100deg,rgba(217,79,61,.22),var(--panel)); border:1px solid #d94f3d; border-radius:14px; padding:12px 16px; font-size:clamp(14px,1.3vw,19px) }
+  .pending b{ color:var(--gold) } .pending .st{ color:var(--muted); font-size:13px }
+
+  .players{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+  .pcard{ background:var(--panel); border:1px solid rgba(255,255,255,.06); border-top:4px solid var(--c); border-radius:16px; padding:14px; }
+  .pcard.active{ box-shadow:0 0 0 2px var(--gold), 0 10px 30px rgba(230,180,80,.16); }
+  .phead{ display:flex; align-items:center; gap:10px; margin-bottom:10px }
+  .phead .dot{ width:18px;height:18px;border-radius:6px;background:var(--c) }
+  .phead .nm{ font-weight:800; font-size:18px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .phead .sets{ font-family:'Space Mono',monospace; font-weight:700; font-size:22px; color:var(--gold) }
+  .phead .sets small{ font-size:.5em; color:var(--muted); font-family:'Manrope' }
+  .bankline{ font-size:13px; color:var(--muted); margin-bottom:10px }
+  .bankline b{ color:var(--cream); font-family:'Space Mono',monospace }
+  .piles{ display:flex; flex-wrap:wrap; gap:7px }
+  .pile{ border-radius:9px; padding:6px 8px; min-width:54px; border:1px solid rgba(0,0,0,.3); position:relative }
+  .pile .pl{ font-size:10px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5); white-space:nowrap }
+  .pile .pc{ font-family:'Space Mono',monospace; font-weight:700; font-size:15px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5) }
+  .pile.done{ box-shadow:0 0 0 2px var(--gold) }
+  .pile .bld{ font-size:11px }
+  .pile .chk{ position:absolute; top:-7px; right:-6px; background:var(--gold); color:#1a1206; border-radius:50%; width:17px;height:17px; font-size:11px; display:flex;align-items:center;justify-content:center; font-weight:900 }
+  .empty{ color:var(--muted); font-size:12px; font-style:italic }
+
+  .bottom{ display:grid; grid-template-columns:1.4fr 1fr; gap:14px; align-items:start }
+  .logbox{ background:var(--panel); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:12px 16px; max-height:24vh; overflow:hidden }
+  .logbox h3{ font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:var(--gold); margin-bottom:8px }
+  .logfeed .l{ font-size:14px; color:#cbd5e1; padding:2px 0 } .logfeed .l:first-child{ color:var(--cream); font-weight:700 }
+  .legend{ background:var(--panel); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:12px 16px }
+  .legend h3{ font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:var(--gold); margin-bottom:8px }
+  .legend .row{ font-size:13px; color:#cbd5e1; line-height:1.7 } .legend b{ color:var(--cream) }
+
+  /* lobby */
+  .lobby{ display:flex; flex-direction:column; align-items:center; gap:18px; padding:20px; background:var(--panel); border:1px solid var(--line); border-radius:18px }
+  .qr{ width:min(280px,60vw); height:min(280px,60vw); background:#f3ecdc; border-radius:14px; padding:10px } .qr img{ width:100%;height:100%; image-rendering:pixelated }
+  .url{ font-family:'Space Mono',monospace; font-size:clamp(15px,1.6vw,22px); background:rgba(0,0,0,.3); padding:8px 16px; border-radius:10px; border:1px solid var(--line) }
+  .hint{ color:var(--muted); text-align:center; max-width:520px; line-height:1.5 }
+  .seats{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center }
+  .seat{ width:92px; padding:12px; border-radius:12px; border:2px dashed rgba(255,255,255,.12); text-align:center; color:var(--muted); font-size:12px }
+  .seat.on{ border-style:solid; border-color:var(--c) } .seat .sd{ width:26px;height:26px;border-radius:7px;background:var(--c);margin:0 auto 6px } .seat .sn{ color:var(--cream); font-weight:800 }
+  .startnote{ color:var(--gold); font-weight:800; font-size:18px; animation:pulse 1.6s infinite } @keyframes pulse{50%{opacity:.4}}
+  .winwrap{ text-align:center; padding:30px } .winwrap .c{ font-size:64px } .winwrap .n{ font-family:'Fraunces',serif; font-size:40px; color:var(--gold) }
+</style>
+</head>
+<body>
+  <div class="wrap" id="app"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket=io(); const $=id=>document.getElementById(id);
+    let ST=null, JOIN={url:'',qr:''};
+    socket.on('joininfo', d=>{ JOIN=d; render(); });
+    socket.on('state', s=>{ ST=s; render(); });
+
+    function money(n){ return '$'+n+'M'; }
+    function render(){
+      const app=$('app'); if(!ST){ app.innerHTML=''; return; }
+      if(ST.phase==='lobby'){ app.innerHTML=header()+lobby(); return; }
+      if(ST.phase==='gameover'){ const w=ST.players.find(p=>p.id===ST.winner); app.innerHTML=header()+`<div class="winwrap"><div class="c">👑</div><div class="n">${w?w.name:'—'} wins!</div><div class="hint" style="margin:10px auto 0">First to 3 complete property sets.</div><button id="boardAgain" style="margin:16px auto 0;display:block;padding:14px 26px;font-size:17px;font-weight:800;border:none;border-radius:13px;cursor:pointer;background:linear-gradient(160deg,#f3cd72,var(--gold));color:#2a1d05">🔄 Play Again</button><div class="hint" style="margin:8px auto 0">…or tap Play Again on any phone</div></div>`+playersGrid()+bottom(); const ba=$('boardAgain'); if(ba) ba.onclick=()=>socket.emit('game:start'); return; }
+      app.innerHTML = header() + (ST.pending?pendingBanner():'') + playersGrid() + bottom();
+    }
+
+    function header(){
+      const cur=ST.players[ST.turn];
+      const turn = ST.phase==='play'&&cur ? `<div class="turnbar"><div class="who" style="color:${cur.color}">${cur.name}'s turn</div><div class="plays"><b>${ST.playsLeft}</b> play${ST.playsLeft===1?'':'s'} left · first to 3 sets wins</div></div>` :
+        `<div class="turnbar"><div class="who">Deal Tycoon</div><div class="plays">Collect 3 full property sets to win</div></div>`;
+      const decks = ST.phase!=='lobby' ? `<div class="decks"><div class="deckpill"><div class="n">${ST.deckLeft}</div><div class="l">Deck</div></div></div>` : '';
+      return `<div class="top"><div class="brand"><h1>Deal Tycoon</h1><div class="sub">World Cities Edition</div></div>${turn}${decks}</div>`;
+    }
+
+    function lobby(){
+      const seats=[0,1,2,3,4].map(i=>{const p=ST.players[i]; return p?`<div class="seat on" style="--c:${p.color}"><div class="sd"></div><div class="sn">${p.name}</div>${p.isBot?'<div style="font-size:9px;font-weight:800;letter-spacing:.5px;color:#9fb0cf;margin-top:3px">🤖 BOT</div>':''}</div>`:`<div class="seat"><div style="font-size:20px">+</div>Open</div>`;}).join('');
+      return `<div class="lobby">
+        <div class="qr">${JOIN.qr?`<img src="${JOIN.qr}">`:''}</div>
+        <div class="url">${JOIN.url||'starting…'}</div>
+        <div class="hint">Same Wi-Fi → scan or open the link on each phone to take a seat. 2–5 players. Add AI bots from any phone.</div>
+        <div class="seats">${seats}</div>
+        ${ST.players.some(p=>p.isBot)?`<div class="hint">Bot skill: <b style="color:var(--gold)">${(ST.botLevel||'sharp')==='sharp'?'🔥 Sharp':'😌 Chill'}</b> · change it on a phone</div>`:''}
+        ${ST.players.length>=2?'<div class="startnote">Tap “Start Game” on a phone →</div>':'<div class="hint">Waiting for players…</div>'}
+      </div>`;
+    }
+
+    function playersGrid(){
+      return `<div class="players">${ST.players.map(p=>pcard(p)).join('')}</div>`;
+    }
+    function pcard(p){
+      const active = ST.turnId===p.id && ST.phase==='play';
+      const piles = Object.keys(p.props||{}).length ? Object.keys(p.props).map(col=>pile(p.props[col],col)).join('') : `<div class="empty">No properties yet</div>`;
+      return `<div class="pcard ${active?'active':''}" style="--c:${p.color}">
+        <div class="phead"><div class="dot"></div><div class="nm">${p.name}</div><div class="sets">${p.sets}<small>/3</small></div></div>
+        <div class="bankline">Bank: <b>${money(p.bankValue)}</b> · ${p.handCount} cards in hand</div>
+        <div class="piles">${piles}</div>
+      </div>`;
+    }
+    function pile(pileObj, col){
+      const S=ST.sets[col];
+      const bld = (pileObj.houses?'🏠'.repeat(pileObj.houses):'')+(pileObj.hotels?'🏨'.repeat(pileObj.hotels):'');
+      return `<div class="pile ${pileObj.complete?'done':''}" style="background:${S.hex}">
+        ${pileObj.complete?'<div class="chk">✓</div>':''}
+        <div class="pl">${S.label}</div>
+        <div class="pc">${pileObj.cards.length}/${S.size}</div>
+        ${bld?`<div class="bld">${bld}</div>`:''}
+      </div>`;
+    }
+
+    function pendingBanner(){
+      const pd=ST.pending; const by=ST.players.find(p=>p.id===pd.byId);
+      if(pd.kind==='charge'){
+        const parts=Object.keys(pd.debts).map(tid=>{const t=ST.players.find(p=>p.id===tid);const d=pd.debts[tid];const s=d.status==='paid'?'paid ✓':d.status==='cancelled'?'said no ✗':d.status==='jsn'?'JUST SAY NO!':'owes';return `${t.name} ${s==='owes'?'owes '+money(d.owed):s}`;}).join(' · ');
+        return `<div class="pending">💰 <b>${by.name}</b> — ${pd.reason} (${money(pd.amount)}) &nbsp; <span class="st">${parts}</span></div>`;
+      }
+      const t=ST.players.find(p=>p.id===pd.targetId);
+      const names={slydeal:'Sly Deal',forceddeal:'Forced Deal',dealbreaker:'Deal Breaker'};
+      return `<div class="pending">🃏 <b>${by.name}</b> played ${names[pd.kind]} on <b>${t.name}</b> &nbsp; <span class="st">${pd.jsnCount?`${pd.jsnCount} Just-Say-No${pd.jsnCount>1?'s':''} played · `:''}waiting…</span></div>`;
+    }
+
+    function bottom(){
+      return `<div class="bottom">
+        <div class="logbox"><h3>Table Talk</h3><div class="logfeed">${ST.log.map(l=>`<div class="l">${l.m}</div>`).join('')}</div></div>
+        <div class="legend"><h3>How to win</h3>
+          <div class="row"><b>Goal:</b> first to <b>3 complete property sets</b> (different colors).</div>
+          <div class="row"><b>Each turn:</b> draw 2, play up to <b>3</b> cards as money, property, or actions.</div>
+          <div class="row"><b>Rent / Debt / Birthday</b> make others pay you from their bank or properties.</div>
+          <div class="row"><b>Sly Deal / Forced Deal / Deal Breaker</b> take properties. <b>Just Say No</b> cancels.</div>
+        </div>
+      </div>`;
+    }
+  </script>
+</body>
+</html>
